@@ -29,13 +29,14 @@ func TestRequesterMockRunAndReturn(t *testing.T) {
 
 func TestRequesterMockRun(t *testing.T) {
 	m := NewMockRequester(t)
-	m.EXPECT().Get(mock.Anything).Return("", nil)
+	var calledPath string
 	m.EXPECT().Get(mock.Anything).Run(func(path string) {
-		fmt.Printf("Side effect! Argument is: %s", path)
-	})
+		calledPath = path
+	}).Return("", nil)
 	retString, err := m.Get("hello")
 	assert.NoError(t, err)
 	assert.Empty(t, retString)
+	assert.Equal(t, "hello", calledPath)
 }
 
 //nolint:errcheck

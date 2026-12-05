@@ -131,19 +131,31 @@ This style of mock also has other interesting methods:
 
 === "`#!go Run()`"
 
-    Run a side effect when the argument matches.
+    Run a side effect when the argument matches. To also return a fixed value, chain `Run` and `Return` on the same expectation.
 
     ```go
     func TestRequesterMockRun(t *testing.T) {
         m := NewMockRequester(t)
-        m.EXPECT().Get(mock.Anything).Return("", nil)
+        var calledPath string
         m.EXPECT().Get(mock.Anything).Run(func(path string) {
-            fmt.Printf("Side effect! Argument is: %s", path)
-        })
+            calledPath = path
+        }).Return("", nil)
         retString, err := m.Get("hello")
         assert.NoError(t, err)
-        assert.Equal(t, retString, "")
+        assert.Empty(t, retString)
+        assert.Equal(t, "hello", calledPath)
     }
+    ```
+
+    For a method such as `Observe(obj *Object)`, the callback can update the caller's object through the pointer:
+
+    ```go
+    m.EXPECT().Observe(mock.Anything).Run(func(obj *Object) {
+        obj.Identifier = "example"
+    })
+    var obj Object
+    m.Observe(&obj)
+    assert.Equal(t, "example", obj.Identifier)
     ```
 
 === "`#!go RunAndReturn()`"
