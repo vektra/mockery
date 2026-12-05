@@ -141,7 +141,7 @@ Parameter Descriptions
 | [`resolve-internal-aliases`](resolve-internal-aliases.md){ data-preview } | :fontawesome-solid-x:     | `#!yaml false`                        | Use the public alias of a type (`type X = internal.X`) in generated mocks instead of the internal type. Root-level only. |
 | `build-tags`                                           | :fontawesome-solid-x:     | `#!yaml ""`                           | A space-separated list of additional build tags to load packages.                                                                                                                                                                                    |
 | `require-template-schema-exists`                       | :fontawesome-solid-x:     | `#!yaml true`                         | If set to `#!yaml true` and the schema failed to download, mockery will fail. Otherwise, mockery will not attempt to download the file nor do any schema validation.                                                |
-| `template`                                             | :fontawesome-solid-x:     | `#!yaml ""`                           | The template to use. The choices are defined in the [Templates](template/index.md) section.                                                                                                                                        |
+| `template`                                             | :fontawesome-solid-x:     | `#!yaml "testify"`                    | The template to use. The choices are defined in the [Templates](template/index.md) section.                                                                                                                                        |
 | `template-data`                                        | :fontawesome-solid-x:     | `#!yaml {}`                           | A `map[string]any` that provides arbitrary options to the template. Each template will have a different set of accepted keys. Refer to each template's documentation for more details.                                                               |
 | `template-schema`                                      | :fontawesome-solid-check: | `#!yaml "{{.Template}}.schema.json"`  | The URL of the JSON schema to apply to the `template-data` parameter. See the [template docs](./template/index.md#schemas){ data-preview } for more details. |
 
@@ -169,7 +169,7 @@ The variables provided are specified in the [`config.TemplateData`](https://pkg.
 
 ### Functions
 
-All of the functions defined in [`StringManipulationFuncs`](https://pkg.go.dev/github.com/vektra/mockery/v3/shared#pkg-variables) are available to templated parameters.
+All of the functions defined in [`FuncMap`](https://pkg.go.dev/github.com/vektra/mockery/v3/template_funcs#FuncMap) are available to templated parameters.
 
 Config sources
 --------------
