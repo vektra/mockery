@@ -147,7 +147,7 @@ This style of mock also has other interesting methods:
     }
     ```
 
-    For a method such as `Observe(obj *Object)`, the callback can update the caller's object through the pointer:
+    For a method such as `Observe(obj *Object)`, the callback can set a field on the caller's object through the pointer.
 
     ```go
     m.EXPECT().Observe(mock.Anything).Run(func(obj *Object) {
