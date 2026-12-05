@@ -399,6 +399,7 @@ func migrateConfig(
 	if v2Config.FailOnMissing != nil && !*v2Config.FailOnMissing {
 		tbl.Append("deprecated-parameter", "`fail-on-missing` is permanently set to True in v3.")
 	}
+	v3.FileName = migrateTemplateVariables(v2Config.FileName)
 	// inpackage: deleted, should work automatically.
 	if v2Config.InPackageSuffix != nil {
 		tbl.Append("deprecated-parameter", "`inpackage-suffix` is no longer supported in v3.")
