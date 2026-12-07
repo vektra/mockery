@@ -1603,7 +1603,7 @@
 <tr>
 <td><code>template</code></td>
 <td><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M376.6 84.5c11.3-13.6 9.5-33.8-4.1-45.1s-33.8-9.5-45.1 4.1L192 206 56.6 43.5c-11.3-13.6-31.5-15.4-45.1-4.1S-3.9 70.9 7.4 84.5L150.3 256 7.4 427.5c-11.3 13.6-9.5 33.8 4.1 45.1s33.8 9.5 45.1-4.1L192 306l135.4 162.5c11.3 13.6 31.5 15.4 45.1 4.1s15.4-31.5 4.1-45.1L233.7 256z"></path></svg></span></td>
-<td><code class="highlight"><span class="s">""</span></code></td>
+<td><code class="highlight"><span class="s">"testify"</span></code></td>
 <td>The template to use. The choices are defined in the <a href="../template/">Templates</a> section.</td>
 </tr>
 <tr>
@@ -1634,7 +1634,7 @@ example:</p>
 <h3 id="variables">Variables<a class="headerlink" href="#variables" title="Permanent link">¶</a></h3>
 <p>The variables provided are specified in the <a href="https://pkg.go.dev/github.com/vektra/mockery/v3/config#TemplateData"><code>config.TemplateData</code></a> struct.</p>
 <h3 id="functions">Functions<a class="headerlink" href="#functions" title="Permanent link">¶</a></h3>
-<p>All of the functions defined in <a href="https://pkg.go.dev/github.com/vektra/mockery/v3/shared#pkg-variables"><code>StringManipulationFuncs</code></a> are available to templated parameters.</p>
+<p>All of the functions defined in <a href="https://pkg.go.dev/github.com/vektra/mockery/v3/template_funcs#FuncMap"><code>FuncMap</code></a> are available to templated parameters.</p>
 <h2 id="config-sources">Config sources<a class="headerlink" href="#config-sources" title="Permanent link">¶</a></h2>
 <p>The parameter table above describes YAML configuration keys, not a list of CLI flags. Only some keys are also available on the command line; run <code>mockery --help</code> to see the flags supported by your version. For example, <code>log-level</code> can be specified through each config source:</p>
 <table>
