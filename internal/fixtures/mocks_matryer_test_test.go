@@ -5199,6 +5199,225 @@ func (mock *MoqReturnFuncParamNames) ResetCalls() {
 	mock.lockSet.Unlock()
 }
 
+// Ensure that MoqReturnVarParamNames does implement ReturnVarParamNames.
+// If this is not the case, regenerate this file with mockery.
+var _ ReturnVarParamNames = &MoqReturnVarParamNames{}
+
+// MoqReturnVarParamNames is a mock implementation of ReturnVarParamNames.
+//
+//	func TestSomethingThatUsesReturnVarParamNames(t *testing.T) {
+//
+//		// make and configure a mocked ReturnVarParamNames
+//		mockedReturnVarParamNames := &MoqReturnVarParamNames{
+//			CheckFunc: func(r1 int) (bool, error) {
+//				panic("mock out the Check method")
+//			},
+//			LerpFunc: func(r0 float64, r1 float64, t float64) float64 {
+//				panic("mock out the Lerp method")
+//			},
+//			SwapFunc: func(r0 string, r1 string) (string, string) {
+//				panic("mock out the Swap method")
+//			},
+//		}
+//
+//		// use mockedReturnVarParamNames in code that requires ReturnVarParamNames
+//		// and then make assertions.
+//
+//	}
+type MoqReturnVarParamNames struct {
+	// CheckFunc mocks the Check method.
+	CheckFunc func(r1 int) (bool, error)
+
+	// LerpFunc mocks the Lerp method.
+	LerpFunc func(r0 float64, r1 float64, t float64) float64
+
+	// SwapFunc mocks the Swap method.
+	SwapFunc func(r0 string, r1 string) (string, string)
+
+	// calls tracks calls to the methods.
+	calls struct {
+		// Check holds details about calls to the Check method.
+		Check []struct {
+			// R1 is the r1 argument value.
+			R1 int
+		}
+		// Lerp holds details about calls to the Lerp method.
+		Lerp []struct {
+			// R0 is the r0 argument value.
+			R0 float64
+			// R1 is the r1 argument value.
+			R1 float64
+			// T is the t argument value.
+			T float64
+		}
+		// Swap holds details about calls to the Swap method.
+		Swap []struct {
+			// R0 is the r0 argument value.
+			R0 string
+			// R1 is the r1 argument value.
+			R1 string
+		}
+	}
+	lockCheck sync.RWMutex
+	lockLerp  sync.RWMutex
+	lockSwap  sync.RWMutex
+}
+
+// Check calls CheckFunc.
+func (mock *MoqReturnVarParamNames) Check(r1 int) (bool, error) {
+	callInfo := struct {
+		R1 int
+	}{
+		R1: r1,
+	}
+	mock.lockCheck.Lock()
+	mock.calls.Check = append(mock.calls.Check, callInfo)
+	mock.lockCheck.Unlock()
+	if mock.CheckFunc == nil {
+		var (
+			b   bool
+			err error
+		)
+		return b, err
+	}
+	return mock.CheckFunc(r1)
+}
+
+// CheckCalls gets all the calls that were made to Check.
+// Check the length with:
+//
+//	len(mockedReturnVarParamNames.CheckCalls())
+func (mock *MoqReturnVarParamNames) CheckCalls() []struct {
+	R1 int
+} {
+	var calls []struct {
+		R1 int
+	}
+	mock.lockCheck.RLock()
+	calls = mock.calls.Check
+	mock.lockCheck.RUnlock()
+	return calls
+}
+
+// ResetCheckCalls reset all the calls that were made to Check.
+func (mock *MoqReturnVarParamNames) ResetCheckCalls() {
+	mock.lockCheck.Lock()
+	mock.calls.Check = nil
+	mock.lockCheck.Unlock()
+}
+
+// Lerp calls LerpFunc.
+func (mock *MoqReturnVarParamNames) Lerp(r0 float64, r1 float64, t float64) float64 {
+	callInfo := struct {
+		R0 float64
+		R1 float64
+		T  float64
+	}{
+		R0: r0,
+		R1: r1,
+		T:  t,
+	}
+	mock.lockLerp.Lock()
+	mock.calls.Lerp = append(mock.calls.Lerp, callInfo)
+	mock.lockLerp.Unlock()
+	if mock.LerpFunc == nil {
+		var (
+			f float64
+		)
+		return f
+	}
+	return mock.LerpFunc(r0, r1, t)
+}
+
+// LerpCalls gets all the calls that were made to Lerp.
+// Check the length with:
+//
+//	len(mockedReturnVarParamNames.LerpCalls())
+func (mock *MoqReturnVarParamNames) LerpCalls() []struct {
+	R0 float64
+	R1 float64
+	T  float64
+} {
+	var calls []struct {
+		R0 float64
+		R1 float64
+		T  float64
+	}
+	mock.lockLerp.RLock()
+	calls = mock.calls.Lerp
+	mock.lockLerp.RUnlock()
+	return calls
+}
+
+// ResetLerpCalls reset all the calls that were made to Lerp.
+func (mock *MoqReturnVarParamNames) ResetLerpCalls() {
+	mock.lockLerp.Lock()
+	mock.calls.Lerp = nil
+	mock.lockLerp.Unlock()
+}
+
+// Swap calls SwapFunc.
+func (mock *MoqReturnVarParamNames) Swap(r0 string, r1 string) (string, string) {
+	callInfo := struct {
+		R0 string
+		R1 string
+	}{
+		R0: r0,
+		R1: r1,
+	}
+	mock.lockSwap.Lock()
+	mock.calls.Swap = append(mock.calls.Swap, callInfo)
+	mock.lockSwap.Unlock()
+	if mock.SwapFunc == nil {
+		var (
+			s  string
+			s1 string
+		)
+		return s, s1
+	}
+	return mock.SwapFunc(r0, r1)
+}
+
+// SwapCalls gets all the calls that were made to Swap.
+// Check the length with:
+//
+//	len(mockedReturnVarParamNames.SwapCalls())
+func (mock *MoqReturnVarParamNames) SwapCalls() []struct {
+	R0 string
+	R1 string
+} {
+	var calls []struct {
+		R0 string
+		R1 string
+	}
+	mock.lockSwap.RLock()
+	calls = mock.calls.Swap
+	mock.lockSwap.RUnlock()
+	return calls
+}
+
+// ResetSwapCalls reset all the calls that were made to Swap.
+func (mock *MoqReturnVarParamNames) ResetSwapCalls() {
+	mock.lockSwap.Lock()
+	mock.calls.Swap = nil
+	mock.lockSwap.Unlock()
+}
+
+// ResetCalls reset all the calls that were made to all mocked methods.
+func (mock *MoqReturnVarParamNames) ResetCalls() {
+	mock.lockCheck.Lock()
+	mock.calls.Check = nil
+	mock.lockCheck.Unlock()
+
+	mock.lockLerp.Lock()
+	mock.calls.Lerp = nil
+	mock.lockLerp.Unlock()
+
+	mock.lockSwap.Lock()
+	mock.calls.Swap = nil
+	mock.lockSwap.Unlock()
+}
+
 // Ensure that MoqExample does implement Example.
 // If this is not the case, regenerate this file with mockery.
 var _ Example = &MoqExample{}

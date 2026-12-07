@@ -89,6 +89,17 @@ func (m *MethodScope) AllocateName(prefix string) string {
 	return suggestion
 }
 
+// AllocateNames allocates n names in the lexical scope of the method, one
+// for each index i in [0, n). Each name is AllocateName(prefix + i), so for
+// prefix "r" it returns r0, r1, ... unless one of those is already taken.
+func (m *MethodScope) AllocateNames(prefix string, n int) []string {
+	names := make([]string, n)
+	for i := range names {
+		names[i] = m.AllocateName(fmt.Sprintf("%s%d", prefix, i))
+	}
+	return names
+}
+
 // fakePackage is used during type replacements (the replace-type parameter).
 // We don't want to call `packages.Load` in order to obtain a real `*packages.Package`
 // object, so we instead can create a mock implementation and provide the necessary
