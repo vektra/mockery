@@ -159,6 +159,7 @@ var expectedV3Conf string = `_anchors:
   inpackage: false
   mockname: Mock{{.InterfaceName}}
   outpkg: '{{.PackageName}}_test'
+filename: '{{.StructName}}_mock.go'
 structname: '{{.InterfaceName}}'
 pkgname: mocks
 template: testify
@@ -219,36 +220,42 @@ packages:
     config:
       all: true
       dir: '{{.InterfaceDir}}'
+      filename: mock_{{.InterfaceName}}_test.go
       structname: '{{.InterfaceName}}Mock'
       pkgname: '{{.SrcPackageName}}'
   github.com/vektra/mockery/v2/pkg/fixtures/example_project:
     config:
       all: true
       dir: '{{.InterfaceDir}}'
+      filename: mock_{{.InterfaceNameSnake}}_test.go
       structname: Mock{{.InterfaceName}}
       pkgname: '{{.SrcPackageName}}_test'
   github.com/vektra/mockery/v2/pkg/fixtures/iface_new_type:
     config:
       all: true
       dir: '{{.InterfaceDir}}'
+      filename: mock_{{.InterfaceNameSnake}}_test.go
       structname: Mock{{.InterfaceName}}
       pkgname: '{{.SrcPackageName}}_test'
   github.com/vektra/mockery/v2/pkg/fixtures/iface_typed_param:
     config:
       all: true
       dir: '{{.InterfaceDir}}'
+      filename: mock_{{.InterfaceNameSnake}}_test.go
       structname: Mock{{.InterfaceName}}
       pkgname: '{{.SrcPackageName}}_test'
   github.com/vektra/mockery/v2/pkg/fixtures/index_list_expr:
     config:
       all: true
       dir: '{{.InterfaceDir}}'
+      filename: mock_{{.InterfaceNameSnake}}_test.go
       structname: Mock{{.InterfaceName}}
       pkgname: '{{.SrcPackageName}}_test'
   github.com/vektra/mockery/v2/pkg/fixtures/issue845:
     config:
       all: true
       dir: '{{.InterfaceDir}}'
+      filename: mock_{{.StructName}}_test.go
       structname: Mock{{.InterfaceName}}
       pkgname: '{{.SrcPackageName}}_test'
     interfaces:
@@ -260,12 +267,14 @@ packages:
     config:
       all: true
       dir: '{{.InterfaceDir}}'
+      filename: mock_{{.InterfaceName}}_test.go
       structname: '{{.InterfaceName}}Mock'
       pkgname: '{{.SrcPackageName}}'
   github.com/vektra/mockery/v2/pkg/fixtures/recursive_generation:
     config:
       all: true
       dir: '{{.InterfaceDir}}'
+      filename: '{{.InterfaceName}}_mock.go'
       structname: Mock{{.InterfaceName}}
       pkgname: '{{.SrcPackageName}}'
       recursive: true
@@ -273,6 +282,7 @@ packages:
     config:
       all: true
       dir: '{{.InterfaceDir}}'
+      filename: mock_{{.StructName}}_test.go
       pkgname: '{{.SrcPackageName}}_test'
     interfaces:
       Interface1:
@@ -373,6 +383,13 @@ func TestMigrateRenamedTemplateVariables(t *testing.T) {
 			conf: V2Config{Dir: addr("mocks/{{ .PackagePath }}/{{ .MockName | snakecase }}")},
 			expected: config.Config{
 				Dir: addr("mocks/{{ .SrcPackagePath }}/{{ .StructName | snakecase }}"),
+			},
+		},
+		{
+			name: "MockName in filename",
+			conf: V2Config{FileName: addr("{{.MockName}}_mock.go")},
+			expected: config.Config{
+				FileName: addr("{{.StructName}}_mock.go"),
 			},
 		},
 		{
