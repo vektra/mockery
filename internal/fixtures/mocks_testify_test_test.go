@@ -3617,8 +3617,8 @@ func (_m *MockParamNamesInTemplate) EXPECT() *MockParamNamesInTemplate_Expecter 
 }
 
 // Set provides a mock function for the type MockParamNamesInTemplate
-func (_mock *MockParamNamesInTemplate) Set(mock string, callInfo int) error {
-	ret := _mock.Called(mock, callInfo)
+func (_mock *MockParamNamesInTemplate) Set(mock1 string, callInfo int) error {
+	ret := _mock.Called(mock1, callInfo)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Set")
@@ -3626,7 +3626,7 @@ func (_mock *MockParamNamesInTemplate) Set(mock string, callInfo int) error {
 
 	var r0 error
 	if returnFunc, ok := ret.Get(0).(func(string, int) error); ok {
-		r0 = returnFunc(mock, callInfo)
+		r0 = returnFunc(mock1, callInfo)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -3639,13 +3639,13 @@ type MockParamNamesInTemplate_Set_Call struct {
 }
 
 // Set is a helper method to define mock.On call
-//   - mock string
+//   - mock1 string
 //   - callInfo int
-func (_e *MockParamNamesInTemplate_Expecter) Set(mock any, callInfo any) *MockParamNamesInTemplate_Set_Call {
-	return &MockParamNamesInTemplate_Set_Call{Call: _e.mock.On("Set", mock, callInfo)}
+func (_e *MockParamNamesInTemplate_Expecter) Set(mock1 any, callInfo any) *MockParamNamesInTemplate_Set_Call {
+	return &MockParamNamesInTemplate_Set_Call{Call: _e.mock.On("Set", mock1, callInfo)}
 }
 
-func (_c *MockParamNamesInTemplate_Set_Call) Run(run func(mock string, callInfo int)) *MockParamNamesInTemplate_Set_Call {
+func (_c *MockParamNamesInTemplate_Set_Call) Run(run func(mock1 string, callInfo int)) *MockParamNamesInTemplate_Set_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 string
 		if args[0] != nil {
@@ -3668,7 +3668,7 @@ func (_c *MockParamNamesInTemplate_Set_Call) Return(err error) *MockParamNamesIn
 	return _c
 }
 
-func (_c *MockParamNamesInTemplate_Set_Call) RunAndReturn(run func(mock string, callInfo int) error) *MockParamNamesInTemplate_Set_Call {
+func (_c *MockParamNamesInTemplate_Set_Call) RunAndReturn(run func(mock1 string, callInfo int) error) *MockParamNamesInTemplate_Set_Call {
 	_c.Call.Return(run)
 	return _c
 }
