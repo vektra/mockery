@@ -31,6 +31,8 @@ const (
 	FormatNoop      Formatter = "noop"
 )
 
+const testifyMockPkgPath = "github.com/stretchr/testify/mock"
+
 var (
 	//go:embed mock_matryer.templ
 	templateMatryer string
@@ -164,6 +166,16 @@ func NewTemplateGenerator(
 	reg, err := template.NewRegistry(srcPkg, outPkgPath, inPackage)
 	if err != nil {
 		return nil, fmt.Errorf("creating new registry: %w", err)
+	}
+	if templateName == "testify" {
+		// The testify template refers to testify's package as "mock". Register
+		// that import before any interface is processed so that other packages
+		// named "mock" get an alias and parameters named "mock" are renamed,
+		// instead of colliding with it.
+		//nolint:contextcheck // AddImportWithAlias is the template-facing helper and takes no context.
+		if _, err := reg.AddImportWithAlias("mock", testifyMockPkgPath); err != nil {
+			return nil, fmt.Errorf("adding testify mock import: %w", err)
+		}
 	}
 
 	return &TemplateGenerator{
