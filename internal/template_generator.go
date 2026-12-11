@@ -444,18 +444,13 @@ func (g *TemplateGenerator) Generate(
 		if err != nil {
 			return nil, err
 		}
-		ifaceData := template.NewInterface(
+		mockData = append(mockData, template.NewInterfaceFromConfig(
 			ifaceMock.Name,
-			*ifaceMock.Config.StructName,
+			ifaceMock.Config,
 			tParams,
 			methods,
-			ifaceMock.Config.TemplateData,
 			template.NewComments(ifaceMock.TypeSpec, ifaceMock.GenDecl),
-		)
-		if ifaceMock.Config.ConstructorName != nil {
-			ifaceData.ConstructorName = *ifaceMock.Config.ConstructorName
-		}
-		mockData = append(mockData, ifaceData)
+		))
 	}
 
 	data := template.NewData(

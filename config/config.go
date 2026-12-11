@@ -663,18 +663,16 @@ type FormatterOptions struct {
 }
 
 type Config struct {
-	All        *bool          `koanf:"all" yaml:"all,omitempty"`
-	Anchors    map[string]any `koanf:"_anchors" yaml:"_anchors,omitempty"`
-	BuildTags  *string        `koanf:"build-tags" yaml:"build-tags,omitempty"`
-	ConfigFile *string        `koanf:"config" yaml:"config,omitempty"`
-	// ConstructorName is the templated name of the generated mock constructor function.
-	// When empty, templates fall back to their default constructor naming.
-	ConstructorName       *string  `koanf:"constructor-name" yaml:"constructor-name,omitempty"`
-	Cpuprofile            *string  `koanf:"cpuprofile" yaml:"cpuprofile,omitempty"`
-	Dir                   *string  `koanf:"dir" yaml:"dir,omitempty"`
-	ExcludeSubpkgRegex    []string `koanf:"exclude-subpkg-regex" yaml:"exclude-subpkg-regex,omitempty"`
-	ExcludeInterfaceRegex *string  `koanf:"exclude-interface-regex" yaml:"exclude-interface-regex,omitempty"`
-	FileName              *string  `koanf:"filename" yaml:"filename,omitempty"`
+	All                   *bool          `koanf:"all" yaml:"all,omitempty"`
+	Anchors               map[string]any `koanf:"_anchors" yaml:"_anchors,omitempty"`
+	BuildTags             *string        `koanf:"build-tags" yaml:"build-tags,omitempty"`
+	ConfigFile            *string        `koanf:"config" yaml:"config,omitempty"`
+	ConstructorName       *string        `koanf:"constructor-name" yaml:"constructor-name,omitempty"`
+	Cpuprofile            *string        `koanf:"cpuprofile" yaml:"cpuprofile,omitempty"`
+	Dir                   *string        `koanf:"dir" yaml:"dir,omitempty"`
+	ExcludeSubpkgRegex    []string       `koanf:"exclude-subpkg-regex" yaml:"exclude-subpkg-regex,omitempty"`
+	ExcludeInterfaceRegex *string        `koanf:"exclude-interface-regex" yaml:"exclude-interface-regex,omitempty"`
+	FileName              *string        `koanf:"filename" yaml:"filename,omitempty"`
 	// ForceFileWrite controls whether mockery will overwrite existing files when generating mocks. This is by default set to false.
 	ForceFileWrite        *bool             `koanf:"force-file-write" yaml:"force-file-write,omitempty"`
 	Formatter             *string           `koanf:"formatter" yaml:"formatter,omitempty"`
@@ -740,32 +738,6 @@ func (c *Config) ShouldExcludeSubpkg(pkgPath string) (bool, error) {
 
 var ErrInfiniteLoop = fmt.Errorf("infinite loop in template variables detected")
 
-func parseTemplateField(
-	ctx context.Context,
-	name string,
-	attributePointer *string,
-	data TemplateData,
-) (bool, error) {
-	if attributePointer == nil {
-		return false, nil
-	}
-	log := zerolog.Ctx(ctx)
-	oldVal := *attributePointer
-
-	attributeTempl, err := template.New("config-template").Funcs(template_funcs.FuncMap).Parse(oldVal)
-	if err != nil {
-		return false, fmt.Errorf("failed to parse %s template: %w", name, err)
-	}
-	var parsedBuffer bytes.Buffer
-
-	log.Debug().Str("template-data", fmt.Sprintf("%+v", data)).Msg("executing template with data")
-	if err := attributeTempl.Execute(&parsedBuffer, data); err != nil {
-		return false, fmt.Errorf("failed to execute %s template: %w", name, err)
-	}
-	*attributePointer = parsedBuffer.String()
-	return *attributePointer != oldVal, nil
-}
-
 // ParseTemplates parses various templated strings
 // in the config struct into their fully defined values. This mutates
 // the config object passed. An *Interface object can be supplied to satisfy
@@ -780,75 +752,61 @@ func (c *Config) ParseTemplates(
 	ifaceName string,
 	srcPkg *packages.Package,
 ) error {
-	log := zerolog.Ctx(ctx)
-
 	// data is the struct sent to the template parser
 	data, err := c.buildTemplateData(ctx, ifaceFilePath, ifaceName, srcPkg)
 	if err != nil {
 		return fmt.Errorf("building template data: %w", err)
 	}
 
-	// Resolve structname first so other templated fields (such as
-	// constructor-name or filename) see the final StructName value, including
-	// when applying template functions like firstIsLower or firstUpper to it.
-	if c.StructName != nil {
-		for i := 0; ; i++ {
-			if i >= 20 {
-				log.Error().Str("variable-name", "structname").Str("variable-value", *c.StructName).Msg("infinite loop in template variables detected")
-				return ErrInfiniteLoop
-			}
-			changed, err := parseTemplateField(ctx, "structname", c.StructName, data)
-			if err != nil {
-				return err
-			}
-			if !changed {
-				break
-			}
-		}
-		data.StructName = *c.StructName
-	}
-
 	// These are the config options that we allow
 	// to be parsed by the templater. The keys are
 	// just labels we're using for logs/errors
 	templateMap := map[string]*string{
-		"constructor-name": c.ConstructorName,
-		"dir":              c.Dir,
-		"filename":         c.FileName,
-		"pkgname":          c.PkgName,
-		"template-schema":  c.TemplateSchema,
+		"dir":             c.Dir,
+		"filename":        c.FileName,
+		"pkgname":         c.PkgName,
+		"structname":      c.StructName,
+		"template-schema": c.TemplateSchema,
 	}
 
-	changesMade := true
-	for i := 0; changesMade; i++ {
-		if i >= 20 {
-			log.Error().Msg("infinite loop in template variables detected")
-			for key, val := range templateMap {
-				if val == nil {
-					continue
-				}
-				l := log.With().Str("variable-name", key).Str("variable-value", *val).Logger()
-				l.Error().Msg("config variable value")
-			}
-			return ErrInfiniteLoop
-		}
-		// Templated variables can refer to other templated variables,
-		// so we need to continue parsing the templates until it can't
-		// be parsed anymore.
-		changesMade = false
-
-		for name, attributePointer := range templateMap {
-			changed, err := parseTemplateField(ctx, name, attributePointer, data)
-			if err != nil {
-				return err
-			}
-			if changed {
-				changesMade = true
-			}
+	for name, field := range templateMap {
+		if err := parseTemplateField(ctx, name, field, data); err != nil {
+			return err
 		}
 	}
 
-	return nil
+	// Constructor templates can apply functions to the resolved struct name.
+	data.StructName = *c.StructName
+	return parseTemplateField(ctx, "constructor-name", c.ConstructorName, data)
+}
+
+func parseTemplateField(ctx context.Context, name string, field *string, data TemplateData) error {
+	if field == nil {
+		return nil
+	}
+	log := zerolog.Ctx(ctx)
+	// A template can expand to another template. Resolve it until it stabilizes.
+	for range 20 {
+		oldVal := *field
+		if !strings.Contains(oldVal, "{{") {
+			return nil
+		}
+		tmpl, err := template.New("config-template").Funcs(template_funcs.FuncMap).Parse(oldVal)
+		if err != nil {
+			return fmt.Errorf("failed to parse %s template: %w", name, err)
+		}
+		var parsedBuffer bytes.Buffer
+		log.Debug().Str("template-data", fmt.Sprintf("%+v", data)).Msg("executing template with data")
+		if err := tmpl.Execute(&parsedBuffer, data); err != nil {
+			return fmt.Errorf("failed to execute %s template: %w", name, err)
+		}
+		*field = parsedBuffer.String()
+		if *field == oldVal {
+			return nil
+		}
+	}
+	log.Error().Str("variable-name", name).Str("variable-value", *field).Msg("infinite loop in template variables detected")
+	return ErrInfiniteLoop
 }
 
 func (c *Config) buildTemplateData(
@@ -910,16 +868,16 @@ func (c *Config) buildTemplateData(
 	}
 
 	return TemplateData{
-		ConfigDir:            filepath.Dir(deref(c.ConfigFile)),
+		ConfigDir:            filepath.Dir(*c.ConfigFile),
 		InterfaceDir:         interfaceDirPath,
 		InterfaceDirRelative: interfaceDirRelative,
 		InterfaceFile:        ifaceFilePath,
 		InterfaceName:        ifaceName,
 		Mock:                 mock,
-		StructName:           deref(c.StructName),
+		StructName:           *c.StructName,
 		SrcPackageName:       srcPkg.Types.Name(),
 		SrcPackagePath:       srcPkg.Types.Path(),
-		Template:             deref(c.Template),
+		Template:             *c.Template,
 	}, nil
 }
 
