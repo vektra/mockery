@@ -667,6 +667,7 @@ type Config struct {
 	Anchors               map[string]any `koanf:"_anchors" yaml:"_anchors,omitempty"`
 	BuildTags             *string        `koanf:"build-tags" yaml:"build-tags,omitempty"`
 	ConfigFile            *string        `koanf:"config" yaml:"config,omitempty"`
+	ConstructorName       *string        `koanf:"constructor-name" yaml:"constructor-name,omitempty"`
 	Cpuprofile            *string        `koanf:"cpuprofile" yaml:"cpuprofile,omitempty"`
 	Dir                   *string        `koanf:"dir" yaml:"dir,omitempty"`
 	ExcludeSubpkgRegex    []string       `koanf:"exclude-subpkg-regex" yaml:"exclude-subpkg-regex,omitempty"`
@@ -751,8 +752,6 @@ func (c *Config) ParseTemplates(
 	ifaceName string,
 	srcPkg *packages.Package,
 ) error {
-	log := zerolog.Ctx(ctx)
-
 	// data is the struct sent to the template parser
 	data, err := c.buildTemplateData(ctx, ifaceFilePath, ifaceName, srcPkg)
 	if err != nil {
@@ -770,42 +769,44 @@ func (c *Config) ParseTemplates(
 		"template-schema": c.TemplateSchema,
 	}
 
-	changesMade := true
-	for i := 0; changesMade; i++ {
-		if i >= 20 {
-			log.Error().Msg("infinite loop in template variables detected")
-			for key, val := range templateMap {
-				l := log.With().Str("variable-name", key).Str("variable-value", *val).Logger()
-				l.Error().Msg("config variable value")
-			}
-			return ErrInfiniteLoop
-		}
-		// Templated variables can refer to other templated variables,
-		// so we need to continue parsing the templates until it can't
-		// be parsed anymore.
-		changesMade = false
-
-		for name, attributePointer := range templateMap {
-			oldVal := *attributePointer
-
-			attributeTempl, err := template.New("config-template").Funcs(template_funcs.FuncMap).Parse(*attributePointer)
-			if err != nil {
-				return fmt.Errorf("failed to parse %s template: %w", name, err)
-			}
-			var parsedBuffer bytes.Buffer
-
-			log.Debug().Str("template-data", fmt.Sprintf("%+v", data)).Msg("executing template with data")
-			if err := attributeTempl.Execute(&parsedBuffer, data); err != nil {
-				return fmt.Errorf("failed to execute %s template: %w", name, err)
-			}
-			*attributePointer = parsedBuffer.String()
-			if *attributePointer != oldVal {
-				changesMade = true
-			}
+	for name, field := range templateMap {
+		if err := parseTemplateField(ctx, name, field, data); err != nil {
+			return err
 		}
 	}
 
-	return nil
+	// Constructor templates can apply functions to the resolved struct name.
+	data.StructName = *c.StructName
+	return parseTemplateField(ctx, "constructor-name", c.ConstructorName, data)
+}
+
+func parseTemplateField(ctx context.Context, name string, field *string, data TemplateData) error {
+	if field == nil {
+		return nil
+	}
+	log := zerolog.Ctx(ctx)
+	// A template can expand to another template. Resolve it until it stabilizes.
+	for range 20 {
+		oldVal := *field
+		if !strings.Contains(oldVal, "{{") {
+			return nil
+		}
+		tmpl, err := template.New("config-template").Funcs(template_funcs.FuncMap).Parse(oldVal)
+		if err != nil {
+			return fmt.Errorf("failed to parse %s template: %w", name, err)
+		}
+		var parsedBuffer bytes.Buffer
+		log.Debug().Str("template-data", fmt.Sprintf("%+v", data)).Msg("executing template with data")
+		if err := tmpl.Execute(&parsedBuffer, data); err != nil {
+			return fmt.Errorf("failed to execute %s template: %w", name, err)
+		}
+		*field = parsedBuffer.String()
+		if *field == oldVal {
+			return nil
+		}
+	}
+	log.Error().Str("variable-name", name).Str("variable-value", *field).Msg("infinite loop in template variables detected")
+	return ErrInfiniteLoop
 }
 
 func (c *Config) buildTemplateData(

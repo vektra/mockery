@@ -249,12 +249,14 @@ func TestExtractConfigFromDirectiveComments(t *testing.T) {
 			commentLines: []string{
 				"// Some initial comment.",
 				"//mockery:structname: MyMock",
+				"//mockery:constructor-name: Custom{{.InterfaceName}}",
 				"//mockery:filename: my_mock.go",
 				"// Some trailing comment.",
 			},
 			expected: &Config{
-				StructName: ptr("MyMock"),
-				FileName:   ptr("my_mock.go"),
+				ConstructorName: ptr("Custom{{.InterfaceName}}"),
+				StructName:      ptr("MyMock"),
+				FileName:        ptr("my_mock.go"),
 			},
 			expectError: false,
 		},
@@ -529,4 +531,69 @@ func TestMergeConfigsReplaceType(t *testing.T) {
 
 		assert.Len(t, src.ReplaceType["example.com/internal"], 1)
 	})
+}
+
+func TestNewRootConfigConstructorName(t *testing.T) {
+	t.Setenv("MOCKERY_CONSTRUCTOR_NAME", "Make{{.InterfaceName}}")
+	configFile := filepath.Join(t.TempDir(), "config.yaml")
+	require.NoError(t, os.WriteFile(configFile, []byte(`
+packages:
+  example.com/pkg:
+    interfaces:
+      Store:
+        configs:
+          - structname: MockStore
+          - structname: FakeStore
+            constructor-name: ""
+          - structname: StubStore
+            constructor-name: MakeStub
+`), 0o600))
+
+	flags := pflag.NewFlagSet("test", pflag.ExitOnError)
+	flags.String("config", "", "")
+	require.NoError(t, flags.Parse([]string{"--config", configFile}))
+	cfg, _, err := NewRootConfig(t.Context(), flags)
+	require.NoError(t, err)
+	pkg, err := cfg.GetPackageConfig(t.Context(), "example.com/pkg")
+	require.NoError(t, err)
+
+	configs := pkg.Interfaces["Store"].Configs
+	require.Len(t, configs, 3)
+	assert.Equal(t, ptr("Make{{.InterfaceName}}"), configs[0].ConstructorName)
+	assert.Equal(t, ptr(""), configs[1].ConstructorName)
+	assert.Equal(t, ptr("MakeStub"), configs[2].ConstructorName)
+}
+
+func TestParseTemplatesConstructorName(t *testing.T) {
+	pkg := &packages.Package{Types: types.NewPackage("example.com/pkg", "pkg")}
+	wd, err := os.Getwd()
+	require.NoError(t, err)
+	for _, tt := range []struct {
+		name        string
+		constructor string
+		want        string
+		wantErr     string
+	}{
+		{name: "default"},
+		{name: "interface name", constructor: "New{{.InterfaceName}}", want: "NewStore"},
+		{name: "resolved struct name", constructor: `Make{{.StructName | trimPrefix "Mock"}}`, want: "MakeStore"},
+		{name: "syntax error", constructor: "{{.InterfaceName", wantErr: "failed to parse constructor-name template"},
+		{name: "unknown field", constructor: "{{.Unknown}}", wantErr: "failed to execute constructor-name template"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := &Config{
+				ConfigFile:      ptr(filepath.Join(wd, ".mockery.yml")),
+				ConstructorName: ptr(tt.constructor),
+				StructName:      ptr("{{.Mock}}{{.InterfaceName}}"),
+				Template:        ptr("testify"),
+			}
+			err := cfg.ParseTemplates(t.Context(), filepath.Join(wd, "store.go"), "Store", pkg)
+			if tt.wantErr != "" {
+				require.ErrorContains(t, err, tt.wantErr)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, *cfg.ConstructorName)
+		})
+	}
 }
