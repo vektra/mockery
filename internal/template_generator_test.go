@@ -135,3 +135,28 @@ func TestMatryerAdditionalImports(t *testing.T) {
 		})
 	}
 }
+
+func TestTestifyShadowedMockMethods(t *testing.T) {
+	r, err := template.NewRegistry(&packages.Package{Name: "source", PkgPath: "example.com/source"}, "example.com/mocks", false)
+	require.NoError(t, err)
+	data := template.Data{
+		PkgName:  "mocks",
+		Registry: r,
+		Interfaces: template.Interfaces{
+			{Name: "Source", StructName: "MockSource", Methods: []template.Method{
+				{Name: "Called", Scope: r.MethodScope()},
+				{Name: "AssertExpectations", Scope: r.MethodScope()},
+				{Name: "Read", Scope: r.MethodScope()},
+			}},
+		},
+	}
+	tmpl, err := template.New(templateTestify, "testify")
+	require.NoError(t, err)
+	var out bytes.Buffer
+	require.NoError(t, tmpl.Execute(&out, data))
+	_, err = format.Source(out.Bytes())
+	require.NoError(t, err)
+	assert.Contains(t, out.String(), "mock.Mock.AssertExpectations(t)")
+	assert.Contains(t, out.String(), "_mock.Mock.Called()")
+	assert.NotContains(t, out.String(), "_mock.Called()")
+}
