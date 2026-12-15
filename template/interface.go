@@ -1,9 +1,13 @@
 package template
 
+import "github.com/vektra/mockery/v3/config"
+
 // Interface is the data used to generate a mock for some interface.
 type Interface struct {
 	Comments Comments
-	Methods  []Method
+	// ConstructorName is the configured name for the mock's constructor function.
+	ConstructorName string
+	Methods         []Method
 	// Name is the name of the original interface.
 	Name string
 	// StructName is the chosen name for the struct that will implement the interface.
@@ -20,13 +24,32 @@ func NewInterface(
 	templateData TemplateData,
 	comments Comments,
 ) Interface {
-	return Interface{
-		Name:         name,
-		StructName:   structName,
-		TypeParams:   typeParams,
-		Methods:      methods,
+	return NewInterfaceFromConfig(name, &config.Config{
+		StructName:   &structName,
 		TemplateData: templateData,
-		Comments:     comments,
+	}, typeParams, methods, comments)
+}
+
+// NewInterfaceFromConfig builds template data from the resolved mock configuration.
+func NewInterfaceFromConfig(
+	name string,
+	cfg *config.Config,
+	typeParams []TypeParam,
+	methods []Method,
+	comments Comments,
+) Interface {
+	var constructorName string
+	if cfg.ConstructorName != nil {
+		constructorName = *cfg.ConstructorName
+	}
+	return Interface{
+		Name:            name,
+		StructName:      *cfg.StructName,
+		ConstructorName: constructorName,
+		TypeParams:      typeParams,
+		Methods:         methods,
+		TemplateData:    cfg.TemplateData,
+		Comments:        comments,
 	}
 }
 
