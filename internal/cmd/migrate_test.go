@@ -535,3 +535,24 @@ func TestMigrateInheritedDefaults(t *testing.T) {
 		}
 	})
 }
+
+func TestMigrateDeprecationTableWithoutTerminal(t *testing.T) {
+	tmpdir := t.TempDir()
+	v2File := path.Join(tmpdir, "v2_config.yml")
+	v3File := path.Join(tmpdir, "v3_config.yml")
+	require.NoError(t, os.WriteFile(v2File, []byte("quiet: True\n"), 0o600))
+
+	stdout, err := os.Create(path.Join(tmpdir, "stdout.txt"))
+	require.NoError(t, err)
+	defer stdout.Close()
+	origStdout := os.Stdout
+	os.Stdout = stdout
+	t.Cleanup(func() { os.Stdout = origStdout })
+
+	require.NoError(t, run(context.Background(), v2File, v3File))
+
+	b, err := os.ReadFile(stdout.Name())
+	require.NoError(t, err)
+	assert.Contains(t, string(b), "Deprecations")
+	assert.Contains(t, string(b), "`quiet` is not supported in v3. Use `log-level` instead.")
+}

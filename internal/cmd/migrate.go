@@ -82,9 +82,8 @@ func newTableWriter(ctx context.Context) *tableWriter {
 	width, _, err := term.GetSize(int(os.Stdout.Fd())) //nolint:gosec // integer overflow warnings are inevitable because of argument types
 	if err != nil {
 		log.Warn().Err(err).Msg("failed to get terminal size")
-	} else {
-		tbl.SetOutputMirror(os.Stdout)
 	}
+	tbl.SetOutputMirror(os.Stdout)
 
 	tbl.SetTitle("Deprecations")
 	tbl.Style().Title.Align = text.AlignCenter
@@ -115,10 +114,15 @@ func (t *tableWriter) Append(depType string, msg string) {
 		return
 	}
 	t.seenMessages[msg] = struct{}{}
+	// The terminal width is unknown when stdout isn't a terminal, and
+	// WrapSoft returns an empty string for a non-positive width.
+	if t.messageWrapWidth > 0 {
+		msg = text.WrapSoft(msg, t.messageWrapWidth)
+	}
 	t.tbl.AppendRow(table.Row{
 		fmt.Sprintf("%d", t.idx),
 		depType,
-		text.WrapSoft(msg, t.messageWrapWidth),
+		msg,
 	})
 	t.idx++
 }
