@@ -31,6 +31,7 @@ pkgname: '{{.SrcPackageName}}'
 recursive: false
 resolve-internal-aliases: false
 require-template-schema-exists: true
+skip-existing-files: false
 template: testify
 template-schema: '{{.Template}}.schema.json'
 packages:
