@@ -211,7 +211,7 @@ func run(ctx context.Context, confPathStr string, v3ConfPath string) error {
 	outFile := v3ConfPath
 	file, err := os.Create(outFile)
 	if err != nil {
-		return fmt.Errorf("opening .mockery_v3.yml: %w", err)
+		return fmt.Errorf("creating v3 config: %w", err)
 	}
 	defer file.Close()
 
@@ -221,7 +221,7 @@ func run(ctx context.Context, confPathStr string, v3ConfPath string) error {
 
 	log.Info().Str("v3-config", outFile).Msg("writing v3 config")
 	if err := encoder.Encode(v3); err != nil {
-		return fmt.Errorf("encoding .mockery_v3.yml: %w", err)
+		return fmt.Errorf("encoding v3 config: %w", err)
 	}
 
 	if len(tbl.seenMessages) != 0 {

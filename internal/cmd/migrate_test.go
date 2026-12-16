@@ -556,3 +556,15 @@ func TestMigrateDeprecationTableWithoutTerminal(t *testing.T) {
 	assert.Contains(t, string(b), "Deprecations")
 	assert.Contains(t, string(b), "`quiet` is not supported in v3. Use `log-level` instead.")
 }
+
+func TestMigrateOutfileError(t *testing.T) {
+	tmpdir := t.TempDir()
+	v2File := path.Join(tmpdir, "v2_config.yml")
+	v3File := path.Join(tmpdir, "missing", "v3_config.yml")
+	require.NoError(t, os.WriteFile(v2File, []byte("quiet: True\n"), 0o600))
+
+	err := run(context.Background(), v2File, v3File)
+	require.Error(t, err)
+	assert.ErrorContains(t, err, v3File)
+	assert.NotContains(t, err.Error(), ".mockery_v3.yml")
+}
