@@ -57,6 +57,16 @@ packages:
           - structname: MockUsesMockPackageRolledVariadic
             template-data:
               unroll-variadic: false
+  github.com/vektra/mockery/v3/internal/fixtures/mock_package_name/paramname:
+    interfaces:
+      VariadicParamNamedMock:
+        configs:
+          - structname: MockVariadicParamNamedMock
+            template-data:
+              unroll-variadic: true
+          - structname: MockVariadicParamNamedMockRolledVariadic
+            template-data:
+              unroll-variadic: false
   github.com/vektra/mockery/v3/internal/fixtures:
     interfaces:
       VariadicWithNoReturns:

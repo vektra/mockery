@@ -7,7 +7,7 @@
 package mockpackagename
 
 import (
-	mock "github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/mock"
 	mock0 "github.com/vektra/mockery/v3/internal/fixtures/mock_package_name/mock"
 )
 
