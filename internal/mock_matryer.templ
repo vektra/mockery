@@ -70,12 +70,7 @@ var _ {{$srcPkgQualifier}}{{.Name}} = &{{.StructName}}{}
 //		// and then make assertions.
 //
 //	}
-type {{.StructName}}
-{{- if .TypeParams -}}
-	[{{- range $index, $param := .TypeParams}}
-			{{- if $index}}, {{end}}{{$param.Name}} {{$param.TypeString}}
-	{{- end -}}]
-{{- end }} struct {
+type {{.StructName}}{{ $mock.TypeConstraint }} struct {
 {{- with (index .TemplateData "struct-preamble") }}
 	{{ . }}
 {{- end }}

@@ -1,5 +1,7 @@
 package template
 
+import "strings"
+
 // Interface is the data used to generate a mock for some interface.
 type Interface struct {
 	Comments Comments
@@ -59,6 +61,12 @@ func (m Interface) TypeConstraint() string {
 		s += param.Name()
 		s += " "
 		s += param.TypeString()
+	}
+	// In a type declaration, a lone type parameter with a pointer constraint
+	// such as [T *int] is parsed as an array length. The trailing comma
+	// keeps it a type parameter list.
+	if len(m.TypeParams) == 1 && strings.HasPrefix(m.TypeParams[0].TypeString(), "*") {
+		s += ","
 	}
 	s += "]"
 	return s

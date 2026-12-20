@@ -3279,6 +3279,139 @@ func (mock *MoqParamNamesInTemplate) ResetCalls() {
 	mock.lockSet.Unlock()
 }
 
+// Ensure that MoqPointerConstraint does implement PointerConstraint.
+// If this is not the case, regenerate this file with mockery.
+func _[T *int]() {
+	var _ PointerConstraint[T] = &MoqPointerConstraint[T]{}
+}
+
+// MoqPointerConstraint is a mock implementation of PointerConstraint.
+//
+//	func TestSomethingThatUsesPointerConstraint(t *testing.T) {
+//
+//		// make and configure a mocked PointerConstraint
+//		mockedPointerConstraint := &MoqPointerConstraint{
+//			GetFunc: func() T {
+//				panic("mock out the Get method")
+//			},
+//			SetFunc: func(v T)  {
+//				panic("mock out the Set method")
+//			},
+//		}
+//
+//		// use mockedPointerConstraint in code that requires PointerConstraint
+//		// and then make assertions.
+//
+//	}
+type MoqPointerConstraint[T *int,] struct {
+	// GetFunc mocks the Get method.
+	GetFunc func() T
+
+	// SetFunc mocks the Set method.
+	SetFunc func(v T)
+
+	// calls tracks calls to the methods.
+	calls struct {
+		// Get holds details about calls to the Get method.
+		Get []struct {
+		}
+		// Set holds details about calls to the Set method.
+		Set []struct {
+			// V is the v argument value.
+			V T
+		}
+	}
+	lockGet sync.RWMutex
+	lockSet sync.RWMutex
+}
+
+// Get calls GetFunc.
+func (mock *MoqPointerConstraint[T]) Get() T {
+	callInfo := struct {
+	}{}
+	mock.lockGet.Lock()
+	mock.calls.Get = append(mock.calls.Get, callInfo)
+	mock.lockGet.Unlock()
+	if mock.GetFunc == nil {
+		var (
+			v T
+		)
+		return v
+	}
+	return mock.GetFunc()
+}
+
+// GetCalls gets all the calls that were made to Get.
+// Check the length with:
+//
+//	len(mockedPointerConstraint.GetCalls())
+func (mock *MoqPointerConstraint[T]) GetCalls() []struct {
+} {
+	var calls []struct {
+	}
+	mock.lockGet.RLock()
+	calls = mock.calls.Get
+	mock.lockGet.RUnlock()
+	return calls
+}
+
+// ResetGetCalls reset all the calls that were made to Get.
+func (mock *MoqPointerConstraint[T]) ResetGetCalls() {
+	mock.lockGet.Lock()
+	mock.calls.Get = nil
+	mock.lockGet.Unlock()
+}
+
+// Set calls SetFunc.
+func (mock *MoqPointerConstraint[T]) Set(v T) {
+	callInfo := struct {
+		V T
+	}{
+		V: v,
+	}
+	mock.lockSet.Lock()
+	mock.calls.Set = append(mock.calls.Set, callInfo)
+	mock.lockSet.Unlock()
+	if mock.SetFunc == nil {
+		return
+	}
+	mock.SetFunc(v)
+}
+
+// SetCalls gets all the calls that were made to Set.
+// Check the length with:
+//
+//	len(mockedPointerConstraint.SetCalls())
+func (mock *MoqPointerConstraint[T]) SetCalls() []struct {
+	V T
+} {
+	var calls []struct {
+		V T
+	}
+	mock.lockSet.RLock()
+	calls = mock.calls.Set
+	mock.lockSet.RUnlock()
+	return calls
+}
+
+// ResetSetCalls reset all the calls that were made to Set.
+func (mock *MoqPointerConstraint[T]) ResetSetCalls() {
+	mock.lockSet.Lock()
+	mock.calls.Set = nil
+	mock.lockSet.Unlock()
+}
+
+// ResetCalls reset all the calls that were made to all mocked methods.
+func (mock *MoqPointerConstraint[T]) ResetCalls() {
+	mock.lockGet.Lock()
+	mock.calls.Get = nil
+	mock.lockGet.Unlock()
+
+	mock.lockSet.Lock()
+	mock.calls.Set = nil
+	mock.lockSet.Unlock()
+}
+
 // MoqRequesterSkipEnsure is a mock implementation of Requester.
 //
 //	func TestSomethingThatUsesRequester(t *testing.T) {

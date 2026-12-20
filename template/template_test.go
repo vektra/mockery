@@ -130,6 +130,20 @@ func TestTemplateMockFuncs(t *testing.T) {
 			want: "[t []<nil>]",
 		},
 		{
+			name:       "typeConstraint pointer",
+			inTemplate: "{{ (index .Interfaces 0).TypeConstraint }}",
+			dataInit: func() Data {
+				return Data{Interfaces: []Interface{{
+					TypeParams: []TypeParam{{
+						Param: Param{
+							Var: &Var{Name: "T", typ: types.NewPointer(types.Typ[types.Int])},
+						},
+					}},
+				}}}
+			},
+			want: "[T *int,]",
+		},
+		{
 			name:       "readFile",
 			inTemplate: "{{readFile .TemplateData.f}}",
 			dataInit: func() Data {
