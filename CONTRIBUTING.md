@@ -6,7 +6,7 @@ Read our [Code of Conduct](https://github.com/vektra/mockery/blob/master/CODE_OF
 
 ## Local development setup
 
-All of the local development tools are go-based and are versioned in our go.mod file. Simply call `go download -x` to initialize and download all of our tooling.
+The Go-based development tools are versioned in `tools/go.mod`, which is included in the root `go.work` workspace. From the repository root, run `go mod download -x` to download the workspace's module dependencies.
 
 This project uses Taskfile, a better alternative to Makefile. Run `task -l` for list of valid targets.
 
