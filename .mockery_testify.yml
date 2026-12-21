@@ -16,6 +16,9 @@ packages:
   github.com/vektra/mockery/v3:
     config:
       dir: .
+  github.com/vektra/mockery/v3/internal/fixtures/constructor_name:
+    config:
+      constructor-name: 'Make{{.StructName | trimPrefix "Mock"}}'
   github.com/vektra/mockery/v3/internal/fixtures/unexported:
   github.com/vektra/mockery/v3/internal/fixtures/buildtag/comment:
   github.com/vektra/mockery/v3/internal/fixtures/example_project/replace_type:
