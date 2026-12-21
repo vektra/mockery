@@ -216,8 +216,12 @@ func (i *InterfaceCollection) Append(ctx context.Context, iface *internal.Interf
 	return nil
 }
 
-func writeFile(path string, data []byte) error {
-	f, err := os.Create(path)
+func writeFile(path string, data []byte, exclusive bool) error {
+	flags := os.O_WRONLY | os.O_CREATE | os.O_TRUNC
+	if exclusive {
+		flags = os.O_WRONLY | os.O_CREATE | os.O_EXCL
+	}
+	f, err := os.OpenFile(path, flags, 0o666)
 	if err != nil {
 		return stackerr.NewStackErr(err)
 	}
@@ -406,6 +410,18 @@ func (r *RootApp) Run() error {
 			return err
 		}
 
+		skipExisting := *packageConfig.Config.SkipExistingFiles
+		if skipExisting {
+			exists, err := file.Exists(outFilePath)
+			if err != nil {
+				return fmt.Errorf("determining if outfile exists: %w", err)
+			}
+			if exists {
+				fileLog.Info().Msg("skipping existing output file")
+				continue
+			}
+		}
+
 		interfacesInFileDir := filepath.ToSlash(filepath.Dir(collection.config.OutFilePath))
 		generator, err := pkg.NewTemplateGenerator(
 			fileCtx,
@@ -438,17 +454,23 @@ func (r *RootApp) Run() error {
 			}
 		}
 		fileLog.Info().Msg("Writing template to file")
-		exists, err := file.Exists(outFilePath)
-		if err != nil {
-			fileLog.Err(err).Msg("can't determine if outfile exists")
-			return fmt.Errorf("determining if outfile exists: %w", err)
-		}
-		if exists && !*packageConfig.Config.ForceFileWrite {
-			fileLog.Error().Bool("force-file-write", *packageConfig.Config.ForceFileWrite).Msg("output file exists, can't write mocks")
-			return fmt.Errorf("outfile exists")
+		if !skipExisting {
+			exists, err := file.Exists(outFilePath)
+			if err != nil {
+				fileLog.Err(err).Msg("can't determine if outfile exists")
+				return fmt.Errorf("determining if outfile exists: %w", err)
+			}
+			if exists && !*packageConfig.Config.ForceFileWrite {
+				fileLog.Error().Bool("force-file-write", *packageConfig.Config.ForceFileWrite).Msg("output file exists, can't write mocks")
+				return fmt.Errorf("outfile exists")
+			}
 		}
 
-		if err := writeFile(outFilePath, templateBytes); err != nil {
+		if err := writeFile(outFilePath, templateBytes, skipExisting); err != nil {
+			if skipExisting && errors.Is(err, os.ErrExist) {
+				fileLog.Info().Msg("skipping existing output file")
+				continue
+			}
 			return err
 		}
 	}

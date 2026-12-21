@@ -92,6 +92,7 @@ func NewDefaultKoanf(ctx context.Context) (*koanf.Koanf, error) {
 		Recursive:                   addr(false),
 		ResolveInternalAliases:      addr(false),
 		RequireTemplateSchemaExists: addr(true),
+		SkipExistingFiles:           addr(false),
 		Template:                    addr("testify"),
 		TemplateData:                map[string]any{},
 		TemplateSchema:              addr("{{.Template}}.schema.json"),
@@ -672,7 +673,7 @@ type Config struct {
 	ExcludeSubpkgRegex    []string       `koanf:"exclude-subpkg-regex" yaml:"exclude-subpkg-regex,omitempty"`
 	ExcludeInterfaceRegex *string        `koanf:"exclude-interface-regex" yaml:"exclude-interface-regex,omitempty"`
 	FileName              *string        `koanf:"filename" yaml:"filename,omitempty"`
-	// ForceFileWrite controls whether mockery will overwrite existing files when generating mocks. This is by default set to false.
+	// ForceFileWrite controls whether mockery will overwrite existing files when generating mocks. This is by default set to true.
 	ForceFileWrite        *bool             `koanf:"force-file-write" yaml:"force-file-write,omitempty"`
 	Formatter             *string           `koanf:"formatter" yaml:"formatter,omitempty"`
 	FormatterOptions      *FormatterOptions `koanf:"formatter-options" yaml:"formatter-options,omitempty"`
@@ -693,9 +694,11 @@ type Config struct {
 	ResolveInternalAliases *bool `koanf:"resolve-internal-aliases" yaml:"resolve-internal-aliases,omitempty"`
 	// RequireTemplateSchemaExists sets whether mockery will fail if the specified
 	// template did not have an associated JSON schema.
-	RequireTemplateSchemaExists *bool          `koanf:"require-template-schema-exists" yaml:"require-template-schema-exists,omitempty"`
-	Template                    *string        `koanf:"template" yaml:"template,omitempty"`
-	TemplateData                map[string]any `koanf:"template-data" yaml:"template-data,omitempty"`
+	RequireTemplateSchemaExists *bool `koanf:"require-template-schema-exists" yaml:"require-template-schema-exists,omitempty"`
+	// SkipExistingFiles leaves existing output files untouched and continues generating other files.
+	SkipExistingFiles *bool          `koanf:"skip-existing-files" yaml:"skip-existing-files,omitempty"`
+	Template          *string        `koanf:"template" yaml:"template,omitempty"`
+	TemplateData      map[string]any `koanf:"template-data" yaml:"template-data,omitempty"`
 	// TemplateSchema is the URL of the template's JSON schema.
 	TemplateSchema *string `koanf:"template-schema" yaml:"template-schema,omitempty"`
 }
