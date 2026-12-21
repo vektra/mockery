@@ -189,7 +189,9 @@ func (_e *{{ $expecterNameInstantiated }}) {{ $method.Name }}({{ range $method.P
 			{{- end }} )}
 }
 
-func (_c *{{ $ExpecterCallNameInstantiated }}) Run(run func({{ $method.ArgList }})) *{{ $ExpecterCallNameInstantiated }} {
+{{- $runName := $method.Scope.AllocateName "run" }}
+
+func (_c *{{ $ExpecterCallNameInstantiated }}) Run({{ $runName }} func({{ $method.ArgList }})) *{{ $ExpecterCallNameInstantiated }} {
 	{{- $argsName := $method.Scope.AllocateName "args" }}
 	_c.Call.Run(func({{ $argsName }} mock.Arguments) {
 	{{- range $i, $param := $method.Params }}
@@ -219,7 +221,7 @@ func (_c *{{ $ExpecterCallNameInstantiated }}) Run(run func({{ $method.ArgList }
 		}
 		{{- end }}
 	{{- end }}
-		run(
+		{{ $runName }}(
 			{{- range $i, $param := $method.Params }}
 			{{- if and ($method.IsVariadic) (eq $i (len $method.Params | add -1 )) }}
 			arg{{ $i }}...,
