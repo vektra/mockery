@@ -162,7 +162,7 @@ func ({{$recv}} *{{$mock.StructName}}{{ $mock.TypeInstantiation }}) {{.Name}}Cal
 	{{$recv}}.lock{{.Name}}.RUnlock()
 	return calls
 }
-{{- if index $.TemplateData "with-resets" }}
+{{- if index $mock.TemplateData "with-resets" }}
 // Reset{{.Name}}Calls reset all the calls that were made to {{.Name}}.
 func (mock *{{$mock.StructName}}{{ $mock.TypeInstantiation }}) Reset{{.Name}}Calls() {
 	mock.lock{{.Name}}.Lock()
@@ -171,7 +171,7 @@ func (mock *{{$mock.StructName}}{{ $mock.TypeInstantiation }}) Reset{{.Name}}Cal
 }
 {{end}}
 {{end -}}
-{{- if index $.TemplateData "with-resets" }}
+{{- if index $mock.TemplateData "with-resets" }}
 // ResetCalls reset all the calls that were made to all mocked methods.
 func (mock *{{$mock.StructName}}{{ $mock.TypeInstantiation }}) ResetCalls() {
 	{{- range .Methods}}
