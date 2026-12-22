@@ -15,4 +15,16 @@ type (
 	interfaceB0 interface {
 		DoB0(interfaceB0 interfaceB0) interfaceB0
 	}
+
+	// interfaceC has args with the same name as a type that is only a part of
+	// the arg's own type, or of another arg's type.
+	interfaceC interface {
+		Pointer(entity *entity) error
+		Slice(entity []entity) []entity
+		Map(entity map[string]entity) error
+		Builtin(string []string) error //nolint:predeclared // the clash is what's being tested
+		OtherArg(entity int, other *entity) error
+	}
+
+	entity struct{ name string }
 )
