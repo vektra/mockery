@@ -249,6 +249,11 @@ func (m *MethodScope) populateImportNamedType(
 		log.Debug().Str("method", "populateImportNamedType").Str("pkg-path", pkg.Path()).Msg("adding import from var")
 		m.addImport(ctx, pkg, imports)
 	}
+	// A type that is rendered without a package qualifier can be shadowed by a
+	// parameter with the same name.
+	if pkg := t.Obj().Pkg(); pkg == nil || imports[pkg.Path()].Qualifier() == "" {
+		m.AddName(t.Obj().Name())
+	}
 	// The imports of a Type with a TypeList must be added to the imports list
 	// For example: Foo[otherpackage.Bar] , must have otherpackage imported
 	if targs := t.TypeArgs(); targs != nil {
@@ -329,6 +334,8 @@ func (m *MethodScope) populateImportsHelper(ctx context.Context, t types.Type, i
 	case *types.Basic:
 		if t.Kind() == types.UnsafePointer {
 			m.addImport(ctx, types.Unsafe, imports)
+		} else {
+			m.AddName(t.Name())
 		}
 	default:
 		log.Debug().Str("real-type", fmt.Sprintf("%T", t)).Msg("unable to determine type of object")

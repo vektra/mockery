@@ -2486,7 +2486,7 @@ func (_mock *MockConstructorTypeParams[helper, ok]) Get() string {
 	}
 
 	var r0 string
-	if returnFunc, ok := ret.Get(0).(func() string); ok {
+	if returnFunc, ok1 := ret.Get(0).(func() string); ok1 {
 		r0 = returnFunc()
 	} else {
 		r0 = ret.Get(0).(string)
