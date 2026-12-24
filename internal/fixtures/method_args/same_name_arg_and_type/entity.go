@@ -26,5 +26,14 @@ type (
 		OtherArg(entity int, other *entity) error
 	}
 
+	// interfaceD has args with the same name as one of its type parameters. The
+	// type parameters have to keep their names, also the ones used in
+	// another one's constraint.
+	interfaceD[S ~[]item, item any] interface {
+		Slice(item []item) error
+		Return(item string) (*item, error)
+		OtherType(item int) S
+	}
+
 	entity struct{ name string }
 )

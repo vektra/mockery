@@ -430,6 +430,11 @@ func (g *TemplateGenerator) Generate(
 		// Now that all methods have been generated, we need to resolve naming
 		// conflicts that arise between variable names and package qualifiers.
 		for _, method := range methods {
+			// The type parameters are declared on the receiver, so a parameter
+			// can't have the same name.
+			for i := 0; i < tparams.Len(); i++ {
+				method.Scope.AddName(tparams.At(i).Obj().Name())
+			}
 			method.Scope.ResolveVariableNameCollisions(
 				zerolog.
 					Ctx(ctx).
