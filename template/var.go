@@ -99,6 +99,9 @@ func varName(vr *types.Var, suffix string) string {
 func varNameForType(t types.Type) string {
 	nestedType := func(t types.Type) string {
 		if t, ok := t.(*types.Basic); ok {
+			if t.Kind() == types.UnsafePointer {
+				return "unsafePointer"
+			}
 			return deCapitalise(t.String())
 		}
 		return varNameForType(t)
