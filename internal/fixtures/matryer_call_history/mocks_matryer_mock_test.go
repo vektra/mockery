@@ -91,3 +91,69 @@ func (mock *MoqRecorder) ResetCalls() {
 	mock.calls.Record = nil
 	mock.lockRecord.Unlock()
 }
+
+// Ensure that MoqRecorderWithoutResets does implement mock.RecorderWithoutResets.
+// If this is not the case, regenerate this file with mockery.
+var _ mock.RecorderWithoutResets = &MoqRecorderWithoutResets{}
+
+// MoqRecorderWithoutResets is a mock implementation of mock.RecorderWithoutResets.
+//
+//	func TestSomethingThatUsesRecorderWithoutResets(t *testing.T) {
+//
+//		// make and configure a mocked mock.RecorderWithoutResets
+//		mockedRecorderWithoutResets := &MoqRecorderWithoutResets{
+//			RecordFunc: func(entry mock.Entry)  {
+//				panic("mock out the Record method")
+//			},
+//		}
+//
+//		// use mockedRecorderWithoutResets in code that requires mock.RecorderWithoutResets
+//		// and then make assertions.
+//
+//	}
+type MoqRecorderWithoutResets struct {
+	// RecordFunc mocks the Record method.
+	RecordFunc func(entry mock.Entry)
+
+	// calls tracks calls to the methods.
+	calls struct {
+		// Record holds details about calls to the Record method.
+		Record []struct {
+			// Entry is the entry argument value.
+			Entry mock.Entry
+		}
+	}
+	lockRecord sync.RWMutex
+}
+
+// Record calls RecordFunc.
+func (mock1 *MoqRecorderWithoutResets) Record(entry mock.Entry) {
+	callInfo := struct {
+		Entry mock.Entry
+	}{
+		Entry: entry,
+	}
+	mock1.lockRecord.Lock()
+	mock1.calls.Record = append(mock1.calls.Record, callInfo)
+	mock1.lockRecord.Unlock()
+	if mock1.RecordFunc == nil {
+		return
+	}
+	mock1.RecordFunc(entry)
+}
+
+// RecordCalls gets all the calls that were made to Record.
+// Check the length with:
+//
+//	len(mockedRecorderWithoutResets.RecordCalls())
+func (mock1 *MoqRecorderWithoutResets) RecordCalls() []struct {
+	Entry mock.Entry
+} {
+	var calls []struct {
+		Entry mock.Entry
+	}
+	mock1.lockRecord.RLock()
+	calls = mock1.calls.Record
+	mock1.lockRecord.RUnlock()
+	return calls
+}
