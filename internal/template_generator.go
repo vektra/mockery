@@ -433,7 +433,7 @@ func (g *TemplateGenerator) Generate(
 			// The type parameters are declared on the receiver, so a parameter
 			// can't have the same name.
 			for i := 0; i < tparams.Len(); i++ {
-				method.Scope.AddName(tparams.At(i).Obj().Name())
+				method.Scope.AddTypeName(tparams.At(i).Obj().Name())
 			}
 			method.Scope.ResolveVariableNameCollisions(
 				zerolog.

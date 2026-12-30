@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"go/types"
+	"maps"
 
 	"github.com/rs/zerolog"
 	"github.com/vektra/mockery/v3/config"
@@ -27,14 +28,19 @@ type MethodScope struct {
 	// scope. This includes import qualifiers, type names etc. This is used to prevent naming
 	// collisions.
 	visibleNames map[string]any
+	// shadowedTypes contains the unqualified names of the types that a variable
+	// would shadow. They are kept apart from visibleNames, because they only
+	// matter for the name of a variable and not for Var.FieldName.
+	shadowedTypes map[string]any
 }
 
 func NewMethodScope(r *Registry) *MethodScope {
 	m := &MethodScope{
-		registry:     r,
-		vars:         []*Var{},
-		conflicted:   map[string]bool{},
-		visibleNames: map[string]any{},
+		registry:      r,
+		vars:          []*Var{},
+		conflicted:    map[string]bool{},
+		visibleNames:  map[string]any{},
+		shadowedTypes: map[string]any{},
 	}
 	for key := range r.importQualifiers {
 		m.AddName(key)
@@ -48,7 +54,11 @@ func NewMethodScope(r *Registry) *MethodScope {
 // This method is not meant to be used directly by templates.
 func (m *MethodScope) ResolveVariableNameCollisions(ctx context.Context) {
 	log := zerolog.Ctx(ctx)
+	fieldNames := maps.Clone(m.visibleNames)
 	for _, v := range m.vars {
+		v.fieldName = suggestName(v.fieldName, fieldNames)
+		fieldNames[v.fieldName] = nil
+
 		varLog := log.With().Str("variable-name", v.Name).Logger()
 		newName := m.SuggestName(v.Name)
 		if newName != v.Name {
@@ -64,19 +74,26 @@ func (m *MethodScope) ResolveVariableNameCollisions(ctx context.Context) {
 // to the scope. This method does _not_ register the returned name suggestion
 // in the scope, which must separately be done by `MethodScope.AddName`.
 func (m *MethodScope) SuggestName(prefix string) string {
-	var suggestion string
-	for i := 0; ; i++ {
-		if i == 0 {
-			suggestion = prefix
-		} else {
-			suggestion = fmt.Sprintf("%s%d", prefix, i)
-		}
+	return suggestName(prefix, m.visibleNames, m.shadowedTypes)
+}
 
-		if !m.NameExists(suggestion) {
-			break
-		}
+// suggestName returns prefix, followed by a number if the name is already in
+// one of the taken sets.
+func suggestName(prefix string, taken ...map[string]any) string {
+	suggestion := prefix
+	for i := 1; nameExists(suggestion, taken...); i++ {
+		suggestion = fmt.Sprintf("%s%d", prefix, i)
 	}
 	return suggestion
+}
+
+func nameExists(name string, taken ...map[string]any) bool {
+	for _, names := range taken {
+		if _, exists := names[name]; exists {
+			return true
+		}
+	}
+	return false
 }
 
 // AllocateName creates a new variable name in the lexical scope of the method.
@@ -211,7 +228,9 @@ func (m *MethodScope) AddVar(ctx context.Context, vr *types.Var, prefix string, 
 		}
 		m.AddName(v.TypeString())
 	}
-	v.Name = m.SuggestName(varName(vr, prefix))
+	name := varName(vr, prefix)
+	v.Name = m.SuggestName(name)
+	v.fieldName = suggestName(name, m.visibleNames)
 	m.vars = append(m.vars, &v)
 	return &v, nil
 }
@@ -226,8 +245,15 @@ func (m *MethodScope) AddName(name string) {
 
 // NameExists returns whether or not the name is currently visible in the scope.
 func (m *MethodScope) NameExists(name string) bool {
-	_, exists := m.visibleNames[name]
-	return exists
+	return nameExists(name, m.visibleNames, m.shadowedTypes)
+}
+
+// AddTypeName records the name of a type that is rendered without a package
+// qualifier. No variable gets this name, but Var.FieldName can still use it.
+//
+// This method is not meant to be used directly by templates.
+func (m *MethodScope) AddTypeName(name string) {
+	m.shadowedTypes[name] = nil
 }
 
 func (m *MethodScope) addImport(ctx context.Context, pkg TypesPackage, imports map[string]*Package) {
@@ -252,7 +278,7 @@ func (m *MethodScope) populateImportNamedType(
 	// A type that is rendered without a package qualifier can be shadowed by a
 	// parameter with the same name.
 	if pkg := t.Obj().Pkg(); pkg == nil || imports[pkg.Path()].Qualifier() == "" {
-		m.AddName(t.Obj().Name())
+		m.AddTypeName(t.Obj().Name())
 	}
 	// The imports of a Type with a TypeList must be added to the imports list
 	// For example: Foo[otherpackage.Bar] , must have otherpackage imported
@@ -335,7 +361,7 @@ func (m *MethodScope) populateImportsHelper(ctx context.Context, t types.Type, i
 		if t.Kind() == types.UnsafePointer {
 			m.addImport(ctx, types.Unsafe, imports)
 		} else {
-			m.AddName(t.Name())
+			m.AddTypeName(t.Name())
 		}
 	default:
 		log.Debug().Str("real-type", fmt.Sprintf("%T", t)).Msg("unable to determine type of object")

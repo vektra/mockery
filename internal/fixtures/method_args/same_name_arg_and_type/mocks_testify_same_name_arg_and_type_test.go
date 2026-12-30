@@ -620,6 +620,68 @@ func (_c *mockinterfaceC_Pointer_Call) RunAndReturn(run func(entity1 *entity) er
 	return _c
 }
 
+// Return provides a mock function for the type mockinterfaceC
+func (_mock *mockinterfaceC) Return(entity1 string) (*entity, error) {
+	ret := _mock.Called(entity1)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Return")
+	}
+
+	var r0 *entity
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) (*entity, error)); ok {
+		return returnFunc(entity1)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) *entity); ok {
+		r0 = returnFunc(entity1)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*entity)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(entity1)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// mockinterfaceC_Return_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Return'
+type mockinterfaceC_Return_Call struct {
+	*mock.Call
+}
+
+// Return is a helper method to define mock.On call
+//   - entity1 string
+func (_e *mockinterfaceC_Expecter) Return(entity1 any) *mockinterfaceC_Return_Call {
+	return &mockinterfaceC_Return_Call{Call: _e.mock.On("Return", entity1)}
+}
+
+func (_c *mockinterfaceC_Return_Call) Run(run func(entity1 string)) *mockinterfaceC_Return_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *mockinterfaceC_Return_Call) Return(entityMoqParam *entity, err error) *mockinterfaceC_Return_Call {
+	_c.Call.Return(entityMoqParam, err)
+	return _c
+}
+
+func (_c *mockinterfaceC_Return_Call) RunAndReturn(run func(entity1 string) (*entity, error)) *mockinterfaceC_Return_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // Slice provides a mock function for the type mockinterfaceC
 func (_mock *mockinterfaceC) Slice(entity1 []entity) []entity {
 	ret := _mock.Called(entity1)

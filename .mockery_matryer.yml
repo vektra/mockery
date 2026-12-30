@@ -114,6 +114,7 @@ packages:
           filename: mocks_matryer_mixed_test.go
           structname: MoqSecondMixed
   github.com/vektra/mockery/v3/internal/fixtures/iface_typed_param_lowercase:
+  github.com/vektra/mockery/v3/internal/fixtures/method_args/same_name_arg_and_type:
   github.com/vektra/mockery/v3/internal/fixtures/matryer_call_history:
     config:
       pkgname: mock_test

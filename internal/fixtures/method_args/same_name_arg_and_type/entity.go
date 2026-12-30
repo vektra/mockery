@@ -24,6 +24,7 @@ type (
 		Map(entity map[string]entity) error
 		Builtin(string []string) error //nolint:predeclared // the clash is what's being tested
 		OtherArg(entity int, other *entity) error
+		Return(entity string) (*entity, error)
 	}
 
 	// interfaceD has args with the same name as one of its type parameters. The
