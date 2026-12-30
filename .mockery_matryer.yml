@@ -117,3 +117,8 @@ packages:
   github.com/vektra/mockery/v3/internal/fixtures/matryer_call_history:
     config:
       pkgname: mock_test
+    interfaces:
+      RecorderWithoutResets:
+        config:
+          template-data:
+            with-resets: False
