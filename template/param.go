@@ -17,6 +17,12 @@ func (p Param) Name() string {
 	return p.Var.Name
 }
 
+// FieldName returns the name of the parameter to use for a struct field. See
+// Var.FieldName.
+func (p Param) FieldName() string {
+	return p.Var.FieldName()
+}
+
 func (p Param) methodArg(includeNames bool) string {
 	var arg string
 	if includeNames {

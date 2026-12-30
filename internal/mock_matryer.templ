@@ -89,8 +89,8 @@ type {{.StructName}}
 		// {{.Name}} holds details about calls to the {{.Name}} method.
 		{{.Name}} []struct {
 			{{- range .Params}}
-			// {{.Name | exported}} is the {{.Name}} argument value.
-			{{.Name | exported}} {{.TypeString}}
+			// {{.FieldName | exported}} is the {{.FieldName}} argument value.
+			{{.FieldName | exported}} {{.TypeString}}
 			{{- end}}
 		}
 {{- end}}
@@ -111,11 +111,11 @@ func ({{$recv}} *{{$mock.StructName}}{{ $mock.TypeInstantiation }}) {{.Name}}({{
 {{- end}}
 	{{$callInfo}} := struct {
 		{{- range .Params}}
-		{{.Name | exported}} {{.TypeString}}
+		{{.FieldName | exported}} {{.TypeString}}
 		{{- end}}
 	}{
 		{{- range .Params}}
-		{{.Name | exported}}: {{.Name}},
+		{{.FieldName | exported}}: {{.Name}},
 		{{- end}}
 	}
 	{{$recv}}.lock{{.Name}}.Lock()
@@ -149,12 +149,12 @@ func ({{$recv}} *{{$mock.StructName}}{{ $mock.TypeInstantiation }}) {{.Name}}({{
 //	len(mocked{{$mock.Name}}.{{.Name}}Calls())
 func ({{$recv}} *{{$mock.StructName}}{{ $mock.TypeInstantiation }}) {{.Name}}Calls() []struct {
 		{{- range .Params}}
-		{{.Name | exported}} {{.TypeString}}
+		{{.FieldName | exported}} {{.TypeString}}
 		{{- end}}
 	} {
 	var calls []struct {
 		{{- range .Params}}
-		{{.Name | exported}} {{.TypeString}}
+		{{.FieldName | exported}} {{.TypeString}}
 		{{- end}}
 	}
 	{{$recv}}.lock{{.Name}}.RLock()

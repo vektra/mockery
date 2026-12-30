@@ -61,3 +61,26 @@ func Test(t *testing.T) {
 		assert.Equal(t, mockInterfaceB0, res)
 	})
 }
+
+// The fields of the matryer call structs are public, so they keep their names
+// when a parameter is renamed.
+func TestMatryerFieldNames(t *testing.T) {
+	c := &MoqinterfaceC{}
+	_, _ = c.Return("a")
+	_ = c.Pointer(&entity{name: "b"})
+	_ = c.OtherArg(1, &entity{name: "c"})
+	assert.Equal(t, "a", c.ReturnCalls()[0].Entity)
+	assert.Equal(t, "b", c.PointerCalls()[0].Entity.name)
+	assert.Equal(t, 1, c.OtherArgCalls()[0].Entity)
+	assert.Equal(t, "c", c.OtherArgCalls()[0].Other.name)
+
+	d := &MoqinterfaceD[[]int, int]{}
+	_, _ = d.Return("d")
+	assert.Equal(t, "d", d.ReturnCalls()[0].Item)
+
+	// This one already had a number before the types inside of another type
+	// were checked.
+	a := &MoqinterfaceA{}
+	a.DoB(nil)
+	assert.Nil(t, a.DoBCalls()[0].InterfaceB1)
+}

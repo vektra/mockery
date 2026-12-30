@@ -19,6 +19,16 @@ type Var struct {
 	pkgPath string
 
 	Name string
+	// fieldName is explained at FieldName.
+	fieldName string
+}
+
+// FieldName returns the name to derive a struct field from. It's the original
+// name of the variable, also when Name was changed to not shadow a type, because
+// a field can't shadow anything. The other collisions, for example with an
+// import, change it in the same way as Name.
+func (v Var) FieldName() string {
+	return v.fieldName
 }
 
 func (v Var) Type() types.Type {
