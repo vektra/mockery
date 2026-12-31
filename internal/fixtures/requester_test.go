@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	mock "github.com/stretchr/testify/mock"
+	"go.uber.org/mock/gomock"
 )
 
 func TestRequesterMock(t *testing.T) {
@@ -78,4 +79,31 @@ func TestRequesterGenericsMoq(t *testing.T) {
 	n, _ := m.GenericArguments(nil, "foo")
 	assert.Equal(t, 3, n)
 	assert.Len(t, m.GenericArgumentsCalls(), 1)
+}
+
+func TestRequesterGoMock(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	m := NewGoMockRequester(ctrl)
+	m.EXPECT().Get("foo").Return("bar", nil).Times(1)
+	retString, err := m.Get("foo")
+	assert.NoError(t, err)
+	assert.Equal(t, "bar", retString)
+}
+
+func TestRequesterGoMockUntyped(t *testing.T) {
+	m := NewGoMockRequesterUntyped(gomock.NewController(t))
+	// The explicit type asserts that `typed: False` yields a plain *gomock.Call.
+	var call *gomock.Call = m.EXPECT().Get(gomock.Any())
+	call.Return("bar", nil)
+	retString, err := m.Get("foo")
+	assert.NoError(t, err)
+	assert.Equal(t, "bar", retString)
+}
+
+func TestRequesterVariadicGoMock(t *testing.T) {
+	m := NewGoMockRequesterVariadic(gomock.NewController(t))
+	m.EXPECT().Sprintf("%s-%d", "a", 1).DoAndReturn(func(format string, a ...interface{}) string {
+		return fmt.Sprintf(format, a...)
+	})
+	assert.Equal(t, "a-1", m.Sprintf("%s-%d", "a", 1))
 }
