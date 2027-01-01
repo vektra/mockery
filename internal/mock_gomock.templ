@@ -27,22 +27,6 @@ import (
 {{- end}}
 )
 
-{{- define "argString"}}
-{{- if .IsVariadic}}
-	{{- if gt (len .Params) 1 }}{{- .ArgCallListSlice 0 (len .Params | add -1)}} any, {{end}}
-	{{- (index .Params (len .Params | add -1)).Name}} ...any
-{{- else if .HasParams}}
-	{{- .ArgCallList}} any
-{{- end -}}
-{{- end}}
-
-{{- define "callArgs"}}
-{{- if .IsVariadic}}
-	{{- if eq (len .Params) 1 }}, {{.ArgCallList}}{{else}}, {{.Scope.SuggestName "varargs"}}...{{end}}
-{{- else if .HasParams}}, {{.ArgCallList}}
-{{- end -}}
-{{- end}}
-
 {{- range $mock := .Interfaces -}}
 {{- $longTp := .TypeConstraint}}
 {{- $shortTp := .TypeInstantiation}}
@@ -106,21 +90,43 @@ func ({{$recv}} *{{$mock.StructName}}{{$shortTp}}) {{.Name}}({{.ArgList}}){{if .
 {{/* GenerateMockRecorderMethod */ -}}
 // {{.Name}} indicates an expected call of {{.Name}}.
 {{- $recv = .Scope.SuggestName "mr"}}
+{{- /* Rename args called "reflect", as they'd shadow the package used in the method body. */}}
+{{- $args := ""}}
+{{- $initArgs := ""}}
+{{- $lastArg := ""}}
+{{- range $i, $param := .Params}}
+	{{- $initArgs = $args}}
+	{{- $lastArg = $param.Name}}
+	{{- if eq $lastArg "reflect"}}{{$lastArg = $method.Scope.SuggestName "reflect"}}{{end}}
+	{{- if $i}}{{$args = printf "%s, %s" $args $lastArg}}{{else}}{{$args = $lastArg}}{{end}}
+{{- end}}
+{{- $argString := ""}}
+{{- $callArgs := ""}}
+{{- if and .IsVariadic $initArgs}}
+	{{- $argString = printf "%s any, %s ...any" $initArgs $lastArg}}
+	{{- $callArgs = printf ", %s..." (.Scope.SuggestName "varargs")}}
+{{- else if .IsVariadic}}
+	{{- $argString = printf "%s ...any" $lastArg}}
+	{{- $callArgs = printf ", %s..." $lastArg}}
+{{- else if .HasParams}}
+	{{- $argString = printf "%s any" $args}}
+	{{- $callArgs = printf ", %s" $args}}
+{{- end}}
 {{- if index $mock.TemplateData "typed"}}
-func ({{$recv}} *{{$mock.StructName}}MockRecorder{{$shortTp}}) {{.Name}}({{template "argString" .}}) *{{$mock.StructName}}{{.Name}}Call{{$shortTp}} {
+func ({{$recv}} *{{$mock.StructName}}MockRecorder{{$shortTp}}) {{.Name}}({{$argString}}) *{{$mock.StructName}}{{.Name}}Call{{$shortTp}} {
 {{- else}}
-func ({{$recv}} *{{$mock.StructName}}MockRecorder{{$shortTp}}) {{.Name}}({{template "argString" .}}) *gomock.Call {
+func ({{$recv}} *{{$mock.StructName}}MockRecorder{{$shortTp}}) {{.Name}}({{$argString}}) *gomock.Call {
 {{- end}}
 	{{$recv}}.mock.ctrl.T.Helper()
-{{- if and .IsVariadic (gt (len .Params) 1)}}
-	{{.Scope.SuggestName "varargs"}} := append([]any{ {{- .ArgCallListSlice 0 (len .Params | add -1) -}} }, {{.ArgCallListSlice (len .Params | add -1) -1}})
+{{- if and .IsVariadic $initArgs}}
+	{{.Scope.SuggestName "varargs"}} := append([]any{ {{- $initArgs -}} }, {{$lastArg}}...)
 {{- end -}}
 {{- if index $mock.TemplateData "typed"}}
 	{{- $call := .Scope.SuggestName "call"}}
-	{{$call}} := {{$recv}}.mock.ctrl.RecordCallWithMethodType({{$recv}}.mock, "{{.Name}}", reflect.TypeOf((*{{$mock.StructName}}{{$shortTp}})(nil).{{.Name}}){{template "callArgs" .}})
+	{{$call}} := {{$recv}}.mock.ctrl.RecordCallWithMethodType({{$recv}}.mock, "{{.Name}}", reflect.TypeOf((*{{$mock.StructName}}{{$shortTp}})(nil).{{.Name}}){{$callArgs}})
 	return &{{$mock.StructName}}{{.Name}}Call{{$shortTp}}{Call: {{$call}}}
 {{- else}}
-	return {{$recv}}.mock.ctrl.RecordCallWithMethodType({{$recv}}.mock, "{{.Name}}", reflect.TypeOf((*{{$mock.StructName}}{{$shortTp}})(nil).{{.Name}}){{template "callArgs" .}})
+	return {{$recv}}.mock.ctrl.RecordCallWithMethodType({{$recv}}.mock, "{{.Name}}", reflect.TypeOf((*{{$mock.StructName}}{{$shortTp}})(nil).{{.Name}}){{$callArgs}})
 {{- end}}
 }
 

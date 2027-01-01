@@ -19,3 +19,6 @@ packages:
   github.com/vektra/mockery/v3/internal/fixtures/empty_return:
     interfaces:
       EmptyReturn:
+  github.com/vektra/mockery/v3/internal/fixtures/gomock_reflect_arg:
+    interfaces:
+      ReflectArg:
