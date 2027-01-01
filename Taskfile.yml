@@ -68,11 +68,17 @@ tasks:
     cmds:
       - MOCKERY_CONFIG=./.mockery_matryer.yml GOWORK=off go run .
 
+  mocks.generate.gomock:
+    desc: Generate gomock mocks
+    cmds:
+      - MOCKERY_CONFIG=./.mockery_gomock.yml GOWORK=off go run .
+
   mocks.generate:
     desc: generate mocks
     deps:
       - mocks.generate.testify
       - mocks.generate.matryer
+      - mocks.generate.gomock
 
   git-state:
     desc: Check for a dirty git git-state

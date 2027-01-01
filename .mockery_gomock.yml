@@ -1,0 +1,24 @@
+template: gomock
+structname: "GoMock{{.InterfaceName}}"
+filename: "mocks_gomock_{{.SrcPackageName}}_test.go"
+all: false
+template-data:
+  typed: True
+  boilerplate-file: "./.boilerplate.txt"
+packages:
+  github.com/vektra/mockery/v3/internal/fixtures:
+    interfaces:
+      Requester:
+        configs:
+          - {}
+          - structname: "GoMock{{.InterfaceName}}Untyped"
+            template-data:
+              typed: False
+      RequesterGenerics:
+      RequesterVariadic:
+  github.com/vektra/mockery/v3/internal/fixtures/empty_return:
+    interfaces:
+      EmptyReturn:
+  github.com/vektra/mockery/v3/internal/fixtures/gomock_reflect_arg:
+    interfaces:
+      ReflectArg:
