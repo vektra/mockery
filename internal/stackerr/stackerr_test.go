@@ -41,3 +41,9 @@ func TestStackErrf(t *testing.T) {
 	assert.True(t, ok)
 	assert.NotEmpty(t, s)
 }
+
+func TestStackErrfPercentInMessage(t *testing.T) {
+	err := NewStackErrf(assert.AnError, "progress %s", "100% done")
+	assert.Equal(t, "progress 100% done: "+assert.AnError.Error(), err.Error())
+	assert.ErrorIs(t, err, assert.AnError)
+}
