@@ -80,3 +80,18 @@ func TestVarNameForTypeUnsafePointer(t *testing.T) {
 		})
 	}
 }
+
+func TestNillableArray(t *testing.T) {
+	byteType := types.Typ[types.Byte]
+	ptrType := types.NewPointer(types.Typ[types.Int])
+	namedArr := types.NewNamed(
+		types.NewTypeName(0, nil, "Hash", nil),
+		types.NewArray(byteType, 32),
+		nil,
+	)
+
+	assert.False(t, Var{typ: types.NewArray(byteType, 4)}.Nillable())
+	assert.False(t, Var{typ: types.NewArray(ptrType, 2)}.Nillable())
+	assert.False(t, Var{typ: namedArr}.Nillable())
+	assert.True(t, Var{typ: types.NewSlice(byteType)}.Nillable())
+}
