@@ -75,13 +75,13 @@ func NewRemoteTemplate(templateURL string, schemaURL string) *RemoteTemplate {
 // Template will return the template string. It downloads the remote template once
 // and caches the result for future calls.
 func (r *RemoteTemplate) Template(ctx context.Context) (string, error) {
-	var err error
 	if !r.templateDownloaded {
-		r.templateDownloaded = true
-		r.templateString, err = download(ctx, r.templateURL)
+		tmpl, err := download(ctx, r.templateURL)
 		if err != nil {
 			return "", fmt.Errorf("downloading template: %w", err)
 		}
+		r.templateString = tmpl
+		r.templateDownloaded = true
 	}
 	return r.templateString, nil
 }
@@ -95,16 +95,17 @@ func (r *RemoteTemplate) Schema(ctx context.Context) (*gojsonschema.Schema, erro
 	})
 	if !r.schemaDownloaded {
 		log.Debug().Msg("schema not downloaded before")
-		r.schemaDownloaded = true
 		schemaString, err := download(ctx, r.schemaURL)
 		if err != nil {
 			log.Debug().Err(err).Msg("schema download encountered error")
 			return nil, fmt.Errorf("downloading schema: %w", err)
 		}
-		r.schema, err = gojsonschema.NewSchema(gojsonschema.NewStringLoader(schemaString))
+		schema, err := gojsonschema.NewSchema(gojsonschema.NewStringLoader(schemaString))
 		if err != nil {
 			return nil, fmt.Errorf("creating JSON schema: %w", err)
 		}
+		r.schema = schema
+		r.schemaDownloaded = true
 	}
 	return r.schema, nil
 }
