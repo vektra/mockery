@@ -20,7 +20,7 @@ func NewStackErr(cause error) error {
 
 func NewStackErrf(cause error, f string, args ...any) error {
 	msg := fmt.Sprintf(f, args...)
-	cause = fmt.Errorf(msg+": %w", cause)
+	cause = fmt.Errorf("%s: %w", msg, cause)
 	return NewStackErr(cause)
 }
 
